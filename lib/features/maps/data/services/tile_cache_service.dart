@@ -15,6 +15,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_deadline_client.dart';
+import 'package:submersion/features/maps/data/services/tile_store_creation.dart';
 
 /// Statistics about the tile cache.
 class CacheStats {
@@ -235,14 +236,13 @@ class TileCacheService {
     }
 
     _store = const FMTCStore(_offlineStoreName);
-    await _store!.manage.create();
+    await _store!.ensureCreated();
 
     _browseStore = const FMTCStore(_browseStoreName);
-    await _browseStore!.manage.create(maxLength: browseStoreMaxTiles);
-    // create() does nothing when the store already exists (PutMode.insert,
-    // swallowing UniqueViolationException), so the maxLength above never
-    // reaches a store created by an earlier build. setMaxLength is the call
-    // that actually applies, and it is idempotent.
+    await _browseStore!.ensureCreated(maxLength: browseStoreMaxTiles);
+    // ensureCreated() leaves a store that already exists alone, so the
+    // maxLength above never reaches a store created by an earlier build.
+    // setMaxLength is the call that actually applies, and it is idempotent.
     await _browseStore!.manage.setMaxLength(browseStoreMaxTiles);
 
     _initialized = true;
@@ -645,7 +645,7 @@ class TileCacheService {
 
     try {
       final regionStore = FMTCStore(regionStoreName(regionId));
-      await regionStore.manage.create();
+      await regionStore.ensureCreated();
 
       _activeDownloadRegionId = regionId;
       _activeDownloadStore = regionStore;
