@@ -47603,6 +47603,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'כרטיס חירום';
 
   @override
+  String get diverPassport_title => 'דרכון צולל';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'מס\' $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'יש להוסיף פרופיל צולל כדי לראות את הדרכון.';
+
+  @override
   String get incidents_title => 'יומן כמעט-תאונות';
 
   @override

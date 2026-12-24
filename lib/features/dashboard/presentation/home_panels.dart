@@ -65,7 +65,7 @@ enum HomePanelWidth { sChart, sList, m, l, xl }
 /// The most a panel's row grows to, fixed per class. A row of lists closes
 /// up under the tallest of them; a chart fills it (issue #5818).
 ///
-/// [extraTall] fits the Quick Actions card's six stacked buttons. It stays
+/// [extraTall] fits the Quick Actions card's seven stacked buttons. It stays
 /// last: a row takes its tallest panel's height by index.
 enum HomePanelHeight { short, medium, tall, extraTall }
 

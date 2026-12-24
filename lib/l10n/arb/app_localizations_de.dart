@@ -48659,6 +48659,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Notfallkarte';
 
   @override
+  String get diverPassport_title => 'Taucherpass';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'Nr. $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Lege ein Taucherprofil an, um deinen Pass zu sehen.';
+
+  @override
   String get incidents_title => 'Beinahe-Unfall-Log';
 
   @override

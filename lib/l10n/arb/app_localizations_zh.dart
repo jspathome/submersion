@@ -45826,6 +45826,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_quickAction_emergency => '紧急卡片';
 
   @override
+  String get diverPassport_title => '潜水员护照';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return '编号 $number';
+  }
+
+  @override
+  String get diverPassport_noDiver => '添加潜水员资料以查看您的护照。';
+
+  @override
   String get incidents_title => '未遂事件日志';
 
   @override

@@ -1780,6 +1780,7 @@ void main() {
       '/dives/new',
       '/planning/dive-planner',
       '/settings/diver-profile/emergency-card',
+      '/settings/diver-profile/passport',
       '/buddies/swap',
       '/trips/t1',
       // Home panel destinations (issue #4824).

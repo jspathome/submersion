@@ -31,6 +31,15 @@ contacts are set, or "Not set".
 An offline card with emergency hotlines, local emergency services, recompression
 chambers, and your medical and insurance details. See [Safety](safety.md).
 
+### Diver passport
+
+One page to show when you check in at a dive center: your photo and name, your
+total dives and bottom time (dives from before Submersion included), the number
+of sites you have logged, and your certifications and specialties. An expired
+card is marked; archived and superseded cards are left out. Tap a card to open
+it. Open the passport with **Diver passport** in the Dashboard's
+[quick actions](dashboard.md).
+
 ### Medical Information
 
 | Field | What to enter |

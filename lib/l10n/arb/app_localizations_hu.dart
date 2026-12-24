@@ -48484,6 +48484,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Vészhelyzeti kártya';
 
   @override
+  String get diverPassport_title => 'Búvárútlevél';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'Szám: $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Adj hozzá egy búvárprofilt az útleveled megtekintéséhez.';
+
+  @override
   String get incidents_title => 'Kvázibaleset-napló';
 
   @override

@@ -48446,6 +48446,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Noodkaart';
 
   @override
+  String get diverPassport_title => 'Duikerspaspoort';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'Nr. $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Voeg een duikersprofiel toe om je paspoort te zien.';
+
+  @override
   String get incidents_title => 'Bijna-ongevallenlog';
 
   @override

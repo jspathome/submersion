@@ -48777,6 +48777,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Scheda di emergenza';
 
   @override
+  String get diverPassport_title => 'Passaporto del subacqueo';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'N. $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Aggiungi un profilo subacqueo per vedere il tuo passaporto.';
+
+  @override
   String get incidents_title => 'Registro dei quasi incidenti';
 
   @override

@@ -29664,6 +29664,16 @@
   "safetyHub_emergencyCardLink": "Emergency card",
   "safetyHub_emergencyCardLink_subtitle": "Offline: hotline, EMS, chambers, your medical and insurance details",
   "dashboard_quickAction_emergency": "Emergency card",
+  "diverPassport_title": "Diver passport",
+  "diverPassport_cardNumber": "No. {number}",
+  "@diverPassport_cardNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "diverPassport_noDiver": "Add a diver profile to see your passport.",
   "incidents_title": "Near-miss log",
   "incidents_empty": "No near-misses logged. Recording what almost went wrong - without judgment - is how patterns become visible before they become accidents.",
   "incidents_add": "Log near-miss",

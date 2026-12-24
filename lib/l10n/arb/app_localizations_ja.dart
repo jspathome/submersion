@@ -46635,6 +46635,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_quickAction_emergency => '緊急カード';
 
   @override
+  String get diverPassport_title => 'ダイバーパスポート';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return '番号 $number';
+  }
+
+  @override
+  String get diverPassport_noDiver => 'パスポートを表示するには、ダイバープロフィールを追加してください。';
+
+  @override
   String get incidents_title => 'ヒヤリハット記録';
 
   @override

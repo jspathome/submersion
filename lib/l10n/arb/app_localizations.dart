@@ -76070,6 +76070,24 @@ abstract class AppLocalizations {
   /// **'Emergency card'**
   String get dashboard_quickAction_emergency;
 
+  /// No description provided for @diverPassport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver passport'**
+  String get diverPassport_title;
+
+  /// No description provided for @diverPassport_cardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {number}'**
+  String diverPassport_cardNumber(String number);
+
+  /// No description provided for @diverPassport_noDiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a diver profile to see your passport.'**
+  String get diverPassport_noDiver;
+
   /// No description provided for @incidents_title.
   ///
   /// In en, this message translates to:

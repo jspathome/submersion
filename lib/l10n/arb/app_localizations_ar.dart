@@ -49467,6 +49467,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'بطاقة الطوارئ';
 
   @override
+  String get diverPassport_title => 'جواز الغواص';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'رقم $number';
+  }
+
+  @override
+  String get diverPassport_noDiver => 'أضف ملف غواص لعرض جوازك.';
+
+  @override
   String get incidents_title => 'سجل الحوادث الوشيكة';
 
   @override

@@ -48738,6 +48738,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Cartão de emergência';
 
   @override
+  String get diverPassport_title => 'Passaporte do mergulhador';
+
+  @override
+  String diverPassport_cardNumber(String number) {
+    return 'N.º $number';
+  }
+
+  @override
+  String get diverPassport_noDiver =>
+      'Adicione um perfil de mergulhador para ver seu passaporte.';
+
+  @override
   String get incidents_title => 'Registro de quase acidentes';
 
   @override
