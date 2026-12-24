@@ -35,9 +35,13 @@ chambers, and your medical and insurance details. See [Safety](safety.md).
 
 One page to show when you check in at a dive center: your photo and name, your
 total dives and bottom time (dives from before Submersion included), the number
-of sites you have logged, and your certifications and specialties. An expired
+of sites you have logged, the date of your last logged dive and how long ago it
+was, your email, phone and social handle, and your certifications and
+specialties. An expired
 card is marked; archived and superseded cards are left out. Tap a card to open
-it. Open the passport with **Diver passport** in the Dashboard's
+and edit it, or **+** to add one. Tap the lock to edit the rest in place: your
+photo, name, earlier dives and contact details. The other totals come from your
+logbook. Open the passport with **Diver passport** in the Dashboard's
 [quick actions](dashboard.md).
 
 ### Medical Information

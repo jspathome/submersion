@@ -2194,6 +2194,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'passport',
                     name: 'diverPassport',
+                    onExit: confirmLeaveRecordSitting,
                     builder: (context, state) => const DiverPassportPage(),
                   ),
                   GoRoute(

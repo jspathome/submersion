@@ -10,9 +10,11 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
+import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// A titled card listing [certifications], each opening its own page.
+/// A titled card listing [certifications], each opening its own page, where
+/// it is edited, and a button that adds one.
 class PassportCertificationList extends StatelessWidget {
   final String title;
   final List<Certification> certifications;
@@ -35,15 +37,27 @@ class PassportCertificationList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(
               Spacing.s16,
               Spacing.s16,
-              Spacing.s16,
+              Spacing.s8,
               Spacing.s4,
             ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  tooltip:
+                      context.l10n.certifications_list_fab_addCertification,
+                  onPressed: () => openNewCertification(context),
+                ),
+              ],
             ),
           ),
           for (final c in certifications) _CertificationRow(certification: c),

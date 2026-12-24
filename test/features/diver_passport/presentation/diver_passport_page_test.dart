@@ -1,16 +1,23 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/diver_passport/data/services/diver_edit_save_service.dart';
 import 'package:submersion/features/diver_passport/presentation/pages/diver_passport_page.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -32,15 +39,48 @@ Certification _cert(
   updatedAt: DateTime(2020),
 );
 
-Diver _diver({String name = 'Sam Reef', int? priorDives, int? priorSeconds}) =>
-    Diver(
-      id: 'd1',
-      name: name,
-      priorDiveCount: priorDives,
-      priorDiveTimeSeconds: priorSeconds,
-      createdAt: DateTime(2020),
-      updatedAt: DateTime(2020),
-    );
+Diver _diver({
+  String name = 'Sam Reef',
+  int? priorDives,
+  int? priorSeconds,
+  String? email,
+  String? phone,
+  String? social,
+}) => Diver(
+  id: 'd1',
+  name: name,
+  priorDiveCount: priorDives,
+  priorDiveTimeSeconds: priorSeconds,
+  email: email,
+  phone: phone,
+  socialHandle: social,
+  birthYear: 1984,
+  createdAt: DateTime(2020),
+  updatedAt: DateTime(2020),
+);
+
+/// Records each sitting's save instead of writing it.
+class _FakeSave implements DiverEditSaveService {
+  _FakeSave({this.fails = false});
+
+  final bool fails;
+  final saved = <Diver>[];
+  final cards = <Set<String>>[];
+
+  @override
+  Future<({Diver before, Diver after})?> save({
+    required String diverId,
+    required Diver Function(Diver stored) apply,
+    required Iterable<String> changedCardIds,
+  }) async {
+    if (fails) throw StateError('disk full');
+    final before = _diver(email: 'sam@example.com', phone: '123');
+    final after = apply(before);
+    saved.add(after);
+    cards.add(changedCardIds.toSet());
+    return (before: before, after: after);
+  }
+}
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -52,6 +92,8 @@ Future<void> _pump(
   Size size = const Size(390, 844),
   double textScale = 1,
   bool fails = false,
+  DateTime? lastDive,
+  _FakeSave? save,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -61,9 +103,11 @@ Future<void> _pump(
       GoRoute(
         path: '/',
         builder: (context, _) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            // The banner's bubbles never settle.
+            disableAnimations: true,
+          ),
           child: const DiverPassportPage(),
         ),
       ),
@@ -88,9 +132,15 @@ Future<void> _pump(
         certificationCatalogSyncProvider.overrideWithValue(
           CertificationCatalog.builtInOnly,
         ),
+        if (save != null) diverEditSaveServiceProvider.overrideWithValue(save),
         currentDiverProvider.overrideWith((ref) async => diver),
         certificationMetadataProvider.overrideWith(
           (ref) async => fails ? throw StateError('boom') : certs,
+        ),
+        recentDivesProvider.overrideWith(
+          (ref) async => [
+            if (lastDive != null) Dive(id: 'last', dateTime: lastDive),
+          ],
         ),
         diveStatisticsProvider.overrideWith(
           (ref) async => DiveStatistics(
@@ -131,6 +181,21 @@ void main() {
     expect(find.byIcon(Icons.event_busy), findsOneWidget);
   });
 
+  testWidgets('the header is the ocean banner, totals beside the name on a '
+      'desktop and below it on a phone', (tester) async {
+    for (final (size, beside) in [
+      (const Size(1280, 800), true),
+      (const Size(390, 844), false),
+    ]) {
+      await _pump(tester, diver: _diver(), size: size);
+      expect(find.byType(OceanBackground), findsOneWidget);
+      final name = tester.getRect(find.text('Sam Reef'));
+      final dives = tester.getRect(find.text('DIVES'));
+      expect(dives.left > name.right, beside);
+      if (!beside) expect(dives.top, greaterThan(name.bottom));
+    }
+  });
+
   testWidgets('counts dives from before Submersion and says so', (
     tester,
   ) async {
@@ -140,9 +205,170 @@ void main() {
     expect(find.text('3h 30m'), findsOneWidget);
   });
 
+  for (final (date, ago) in [
+    (DateTime.utc(2026, 12, 24, 9), 'Today'),
+    (DateTime.utc(2026, 12, 23, 23, 30), '1 day ago'),
+    (DateTime.utc(2026, 9, 20), '3 months ago'),
+    (DateTime.utc(2019, 12, 1), '7 years ago'),
+  ]) {
+    testWidgets('the last dive shows its date and "$ago"', (tester) async {
+      await withClock(Clock.fixed(DateTime(2026, 12, 24, 18)), () async {
+        await _pump(tester, diver: _diver(), lastDive: date);
+      });
+      expect(find.text('Last dive'), findsOneWidget);
+      expect(find.textContaining('${date.year}'), findsOneWidget);
+      expect(find.textContaining(' · $ago'), findsOneWidget);
+    });
+  }
+
+  testWidgets('with no logged dive there is no last dive line', (tester) async {
+    await _pump(tester, diver: _diver(priorDives: 200));
+    expect(find.text('Last dive'), findsNothing);
+  });
+
+  testWidgets('lists the contact details that are filled in', (tester) async {
+    await _pump(
+      tester,
+      diver: _diver(email: 'sam@example.com', phone: ' ', social: '@samreef'),
+    );
+    expect(find.text('sam@example.com'), findsOneWidget);
+    expect(find.text('@samreef'), findsOneWidget);
+    expect(find.byIcon(Icons.phone_outlined), findsNothing);
+    expect(find.text('Not set'), findsNothing);
+    // Asked for body estimates only, so never shown to others here.
+    expect(find.textContaining('1984'), findsNothing);
+  });
+
+  testWidgets('with no contact details it says so', (tester) async {
+    await _pump(tester, diver: _diver());
+    expect(find.text('Not set'), findsOneWidget);
+  });
+
+  testWidgets('a certification can be added from its list', (tester) async {
+    await _pump(tester, diver: _diver(), certs: [_cert('ow', 'openWater')]);
+    await tester.ensureVisible(find.byTooltip('Add Certification'));
+    await tester.tap(find.byTooltip('Add Certification'));
+    await tester.pumpAndSettle();
+    expect(find.text('NEW-CERT'), findsOneWidget);
+  });
+
+  group('edits in place, as every record page does', () {
+    Future<_FakeSave> open(
+      WidgetTester tester, {
+      bool saveFails = false,
+    }) async {
+      final save = _FakeSave(fails: saveFails);
+      await _pump(
+        tester,
+        diver: _diver(email: 'sam@example.com', phone: '123'),
+        save: save,
+      );
+      return save;
+    }
+
+    Future<void> unlockAndOpen(
+      WidgetTester tester, [
+      String card = 'Diver',
+    ]) async {
+      await tester.tap(find.byIcon(Icons.lock_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Edit $card'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder field(String name) => find.byKey(ValueKey('passport-edit-$name'));
+
+    testWidgets('locked, it has the lock and no pencil', (tester) async {
+      await open(tester);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.byType(RecordPencilIcon), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('one Save writes both cards and locks again', (tester) async {
+      final save = await open(tester);
+      await unlockAndOpen(tester);
+      expect(find.byType(RecordEditBar), findsOneWidget);
+      await tester.enterText(field('name'), 'Sam Wreck');
+      await tester.enterText(field('priorDives'), '200');
+      await tester.enterText(field('priorHours'), '1');
+      await tester.enterText(field('priorMinutes'), '30');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Edit Personal Info'));
+      await tester.tap(find.byTooltip('Edit Personal Info'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('phone'), '');
+      await tester.pumpAndSettle();
+      expect(save.saved, isEmpty);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final saved = save.saved.single;
+      expect(saved.name, 'Sam Wreck');
+      expect(saved.priorDiveCount, 200);
+      expect(saved.priorDiveTimeSeconds, 5400);
+      expect(saved.phone, isNull);
+      expect(saved.email, 'sam@example.com');
+      expect(save.cards.single, {'header', 'personalInfo'});
+      // The header reads as saved, its totals included.
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.text('Sam Wreck'), findsOneWidget);
+      expect(find.text('205'), findsOneWidget);
+      expect(find.text('4h 0m'), findsOneWidget);
+    });
+
+    testWidgets('the photo is picked in the header', (tester) async {
+      await open(tester);
+      await unlockAndOpen(tester);
+      await tester.tap(field('photo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+    });
+
+    for (final (card, name, text, error) in [
+      ('Diver', 'name', ' ', 'Name is required'),
+      ('Diver', 'priorDives', '-3', 'Enter a valid number'),
+      ('Diver', 'priorMinutes', '75', 'Enter a valid number'),
+      ('Personal Info', 'email', 'nonsense', 'Enter a valid email'),
+    ]) {
+      testWidgets('"$text" as $name is refused', (tester) async {
+        final save = await open(tester);
+        await unlockAndOpen(tester, card);
+        await tester.enterText(field(name), text);
+        await tester.pumpAndSettle();
+        expect(find.text(error), findsOneWidget);
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(save.saved, isEmpty);
+        expect(find.byType(RecordEditBar), findsOneWidget);
+      });
+    }
+
+    testWidgets('Cancel with nothing changed locks again', (tester) async {
+      final save = await open(tester);
+      await unlockAndOpen(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(save.saved, isEmpty);
+    });
+
+    testWidgets('a failed save keeps what was typed', (tester) async {
+      await open(tester, saveFails: true);
+      await unlockAndOpen(tester);
+      await tester.enterText(field('name'), 'Sam Wreck');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecordEditBar), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Sam Wreck'), findsWidgets);
+    });
+  });
+
   testWidgets('tapping a card opens it', (tester) async {
     await _pump(tester, diver: _diver(), certs: [_cert('ow', 'openWater')]);
-    await tester.tap(find.byType(ListTile));
+    await tester.tap(find.text('Open Water'));
     await tester.pumpAndSettle();
     expect(find.text('CERT ow'), findsOneWidget);
   });
@@ -195,10 +421,14 @@ void main() {
           name: 'Maximiliana Wolfeschlegelsteinhausenbergerdorff',
           priorDives: 12000,
           priorSeconds: 40000000,
+          email: 'maximiliana.wolfeschlegelstein@a-very-long-domain.example',
+          phone: '+31 6 1234 5678 ext. 90123',
+          social: '@maximiliana_wolfeschlegelsteinhausenbergerdorff',
         ),
         dives: 15000,
         seconds: 50000000,
         sites: 2500,
+        lastDive: DateTime.utc(2019, 12, 1),
         certs: [
           for (var i = 0; i < 30; i++)
             _cert(
